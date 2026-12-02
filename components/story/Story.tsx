@@ -260,11 +260,13 @@ export function Story() {
                   <p className={`${s.kicker} mono-label`} style={{ color: ink }}>
                     {ch.num} — {ch.kicker}
                   </p>
-                  <p className={s.headline}>
-                    {ch.headline[0]}
-                    <span style={{ boxShadow: `inset 0 -0.34em 0 ${palette[ch.color].fill}55` }}>{ch.headline[1]}</span>
-                    {ch.headline[2]}
-                  </p>
+                  {ch.headline && (
+                    <p className={s.headline}>
+                      {ch.headline[0]}
+                      <span style={{ boxShadow: `inset 0 -0.34em 0 ${palette[ch.color].fill}55` }}>{ch.headline[1]}</span>
+                      {ch.headline[2]}
+                    </p>
+                  )}
                   <p className={s.body}>{ch.body}</p>
                   {i === LAST && (
                     <div className={s.ctas}>

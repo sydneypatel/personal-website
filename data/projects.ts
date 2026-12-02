@@ -19,7 +19,7 @@ export const projects: Project[] = [
     tag: "iOS · App Store",
     stamp: "boston",
     blurb:
-      "A social photo app where group albums stay hidden until a scheduled reveal. Built solo end-to-end, from the iOS interface to the backend APIs and photo infrastructure, through App Store launch.",
+      "A social photo app where group albums stay locked until a scheduled reveal. Built solo end-to-end, from the iOS interface to the backend APIs and photo infrastructure, through App Store launch.",
     stack: "SwiftUI · Node.js · PostgreSQL · AWS · Firebase",
     links: [
       { label: "App Store ↗", href: "https://apps.apple.com/us/app/last-night/id6761505417" },
@@ -33,8 +33,8 @@ export const projects: Project[] = [
     tag: "AI · Team",
     stamp: "world",
     blurb:
-      "An AI-powered tool that fact-checks investment claims against credible financial sources, to make financial information easier to evaluate. Built with a Cornell Tech team.",
-    stack: "AI · LLMs · Financial data · Product development",
+      "Paste a stock post and get each claim checked against the company's SEC filings. Built the full stack solo on a 4-person Cornell Tech team: Claude reads the post, and code checks every number, so the AI never supplies a figure.",
+    stack: "TypeScript · React · Node.js · Supabase · Claude API · Vercel",
     links: [
       { label: "Live ↗", href: "https://getverifi.vercel.app" },
       { label: "GitHub ↗", href: "https://github.com/sydneypatel/verifi" },
@@ -46,8 +46,8 @@ export const projects: Project[] = [
     tag: "Health · Team",
     stamp: "australia",
     blurb:
-      "A check-in app exploring how changes in daily activities could signal when older adults may need more support. Team project using longitudinal aging data to find predictive signals.",
-    stack: "Machine learning · Health tech · Data analysis",
+      "A check-in app exploring whether changes in daily activities can predict when older adults will need more support. Team project on 14 rounds of national aging data (NHATS); adding change-over-time features raised AUROC from 0.745 to 0.784.",
+    stack: "Python · pandas · scikit-learn · XGBoost · SHAP",
     links: [],
   },
   {
@@ -57,7 +57,6 @@ export const projects: Project[] = [
     stamp: "nashville",
     blurb: "A meal-prep and recipe planner that grew out of an HCI class project.",
     links: [
-      { label: "Live ↗", href: "https://get-my-kitchen.vercel.app" },
       { label: "GitHub ↗", href: "https://github.com/sydneypatel/my-kitchen" },
     ],
   },

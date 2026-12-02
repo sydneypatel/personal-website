@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     url: "/",
     type: "website",
   },
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

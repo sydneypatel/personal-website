@@ -1,10 +1,9 @@
 "use client";
 
 import { memo, useId, useMemo } from "react";
-import { geoInterpolate } from "d3-geo";
 import landDots from "@/data/land-dots.json";
 import { chapters, jobPins, type LonLat } from "@/data/site";
-import { storyLegs, worldTour } from "@/data/story-routes";
+import { storyLegs, worldTour, TOUR_FROM, TOUR_TO } from "@/data/story-routes";
 import { palette, ink, paper, photoInk } from "@/lib/colors";
 import { circlesPath, clamp01, easeInOutCubic, graticule, legLine, lerpView, makeView } from "@/lib/globe";
 import s from "./Story.module.css";
@@ -30,17 +29,18 @@ type Props = {
 
 const dots = landDots as unknown as LonLat[];
 
+/** Where the world tour's photos sit (top-left corner, in globe units): lower left, clear of the turning globe's pins. */
+const TOUR_PHOTO_AT = { x: 110, y: 560 };
+
 function GlobeImpl({ p, calm, q, ex, offset, dragging, tp, picked, onPick }: Props) {
   const hatchId = useId().replace(/:/g, "");
 
   const g = useMemo(() => {
-    // World tour (chapter 4): which hop we're on and where the traveler is right now.
-    const hops = worldTour.length - 1;
-    const hopPos = tp * hops;
-    const hop = Math.min(hops - 1, Math.floor(hopPos));
-    const travel = easeInOutCubic(clamp01((hopPos - hop) / 0.75)); // last 25% of each hop = pause at the stop
-    const head = geoInterpolate(worldTour[hop].at, worldTour[hop + 1].at)(tp >= 1 ? 1 : travel) as LonLat;
-    const tourCenter: LonLat = [head[0], Math.max(-30, Math.min(40, head[1]))];
+    // World tour (chapter 4): one smooth turn west, from Sydney across Asia and Europe to the Americas.
+    const spin = 0.75 * tp + 0.25 * easeInOutCubic(tp); // close to steady speed, soft start and stop
+    const tourCenter: LonLat = [TOUR_FROM[0] + (TOUR_TO[0] - TOUR_FROM[0]) * spin, TOUR_FROM[1] + (TOUR_TO[1] - TOUR_FROM[1]) * spin];
+    // How far each stop has "arrived" (0 … 1): it pins in as the turn brings it to the front.
+    const arrival = (lon: number) => (tp >= 1 ? 1 : clamp01((lon + 6 - tourCenter[0]) / 10));
     const viewOf = (i: number): LonLat => (i === 3 ? tourCenter : chapters[i].view);
 
     const qi = Math.min(chapters.length - 2, Math.floor(q));
@@ -67,31 +67,28 @@ function GlobeImpl({ p, calm, q, ex, offset, dragging, tp, picked, onPick }: Pro
       return [{ d: view.path({ type: "LineString", coordinates: pts }) ?? "", color: palette[leg.color].fill, head, showHead: f < 1 && head.z > 0 }];
     });
 
-    // Purple world-tour hops: finished hops are drawn in full, the current one grows.
-    const tourLegs: typeof legs = [];
-    if (tp > 0) {
-      for (let k = 0; k <= hop; k++) {
-        const f = k < hop || tp >= 1 ? 1 : travel;
-        if (f <= 0) continue;
-        const pts = legLine(worldTour[k].at, worldTour[k + 1].at, f);
-        const h = view.project(pts[pts.length - 1]);
-        tourLegs.push({ d: view.path({ type: "LineString", coordinates: pts }) ?? "", color: palette.world.fill, head: h, showHead: f < 1 && h.z > 0 });
-      }
-    }
     // Travel stops: a small purple dot appears at each stop as the trip reaches it and stays afterwards.
     // Home places (Sydney, Nashville) already have their own pins, so they're skipped here.
     const homeNames = new Set(chapters.flatMap((ch) => (ch.place ? [ch.place.name] : [])));
-    const tourStops: { name: string; x: number; y: number }[] = [];
+    const tourStops: { name: string; x: number; y: number; a: number }[] = [];
+    // Stops in the order the turn reaches them (east to west), each once.
+    const stops = worldTour
+      .filter((st, k, all) => !homeNames.has(st.name) && all.findIndex((o) => o.name === st.name) === k)
+      .sort((a, b) => b.at[0] - a.at[0]);
+    // Each stop with a photo gets an equal turn on screen, in the order the globe reaches them.
+    const shown = stops.filter((st) => st.photo?.src);
+    const slot = (name: string) => {
+      const k = shown.findIndex((st) => st.name === name);
+      return k < 0 ? null : { k, local: tp * shown.length - k };
+    };
     if (tp > 0) {
-      const seen = new Set<string>();
-      worldTour.forEach((st, k) => {
-        if (k === 0 || homeNames.has(st.name) || seen.has(st.name)) return;
-        const arrived = tp >= 1 || hopPos >= k - 1 + 0.75;
-        if (!arrived) return;
-        seen.add(st.name);
+      for (const st of stops) {
+        const sl = slot(st.name);
+        const a = Math.max(arrival(st.at[0]), sl ? clamp01(sl.local / 0.25) : 0);
+        if (a <= 0) continue;
         const pt = view.project(st.at);
-        if (pt.z > 0.05) tourStops.push({ name: st.name, x: pt.x, y: pt.y });
-      });
+        if (pt.z > 0.05) tourStops.push({ name: st.name, x: pt.x, y: pt.y, a });
+      }
     }
 
     type Pin = { key: string; x: number; y: number; r: number; color: string; ring: number; ringR: number; label: string; labelO: number; o: number; delay?: number; lx?: number; ly?: number; anchor?: "start" | "end" };
@@ -104,7 +101,7 @@ function GlobeImpl({ p, calm, q, ex, offset, dragging, tp, picked, onPick }: Pro
         pins.push({ key: j.name, x: p.x, y: p.y, r: 5, color: palette.open.fill, ring: 0.45, ringR: 12, label: "", labelO: 0, o: job, delay: i });
       });
     }
-    const pinButtons: { key: string; name: string; x: number; y: number }[] = tourStops.map((t) => ({ key: `tour:${t.name}`, name: t.name, x: t.x, y: t.y }));
+    const pinButtons: { key: string; name: string; x: number; y: number }[] = tourStops.filter((t) => t.a >= 1).map((t) => ({ key: `tour:${t.name}`, name: t.name, x: t.x, y: t.y }));
     chapters.forEach((ch, i) => {
       if (!ch.place) return;
       const p = view.project(ch.place.at);
@@ -195,10 +192,37 @@ function GlobeImpl({ p, calm, q, ex, offset, dragging, tp, picked, onPick }: Pro
       const scale = calm ? 1 : 1.05 - 0.05 * e;
       photos.push({ key: ch.num, x: pos.x, y: pos.y + dy, rot: ch.photo.rotate + tilt, scale, o, caption: ch.photo.caption, sub: ch.photo.sub, src: ch.photo.src, tape: palette[ch.color].fill, capInk: palette[ch.color].paperInk });
     });
+    // The world tour's photos, one at a time in the same spot: each settles in, then lifts away as the next one arrives.
+    const tourT = p - 3;
+    const tourO = clamp01((tourT + 0.4) / 0.3) * (1 - clamp01((tourT - 0.3) / 0.2));
+    if (!anyPicked && tourO > 0.01 && tp > 0) {
+      shown.forEach((st, k) => {
+        const local = tp * shown.length - k;
+        const enter = clamp01(local / 0.25);
+        const leave = k === shown.length - 1 ? 0 : clamp01((local - 1) / 0.25);
+        const o = tourO * enter * (1 - leave);
+        if (o <= 0.01 || !st.photo?.src) return;
+        const pos = TOUR_PHOTO_AT; // one fixed spot, so the photos swap in place instead of chasing their pins
+        const e = 1 - Math.pow(1 - enter, 3);
+        photos.push({
+          key: `tour-${st.name}`,
+          x: pos.x,
+          y: pos.y + (calm ? 0 : -36 * (1 - e) - 28 * leave),
+          rot: (k % 2 ? 3 : -3) + (calm ? 0 : 6 * (1 - e) - 3 * leave),
+          scale: calm ? 1 : 1.05 - 0.05 * e,
+          o,
+          caption: st.photo.caption,
+          sub: st.photo.sub,
+          src: st.photo.src,
+          tape: palette.world.fill,
+          capInk: palette.world.paperInk,
+        });
+      });
+    }
     return {
       graticule: view.path(graticule) ?? "",
       land: buckets.map((b) => circlesPath(b)),
-      legs: [...legs, ...tourLegs],
+      legs,
       tourStops,
       // The colored story routes stay visible all the way through "Open to work".
       legsO: 1,
@@ -234,7 +258,7 @@ function GlobeImpl({ p, calm, q, ex, offset, dragging, tp, picked, onPick }: Pro
       )}
 
       {g.tourStops.map((t) => (
-        <circle key={t.name} cx={t.x} cy={t.y} r="5" fill={palette.world.fill} strokeWidth="2" style={{ stroke: paper }} />
+        <circle key={t.name} cx={t.x} cy={t.y} r={5 * t.a} fill={palette.world.fill} strokeWidth="2" style={{ stroke: paper }} />
       ))}
 
       {g.pins.map((p) => (

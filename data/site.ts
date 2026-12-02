@@ -23,8 +23,8 @@ export type Chapter = {
   color: ChapterColor;
   nav: string;
   kicker: string;
-  /** Headline split so one phrase gets the highlighter swipe. */
-  headline: [before: string, highlight: string, after: string];
+  /** Headline split so one phrase gets the highlighter swipe. Leave it out for no headline. */
+  headline?: [before: string, highlight: string, after: string];
   body: string;
   /** Where the globe faces (lon, lat). */
   view: LonLat;
@@ -44,7 +44,7 @@ export const chapters: Chapter[] = [
     body: "Home base, and the first pin on the map. (Go Pats.)",
     view: [-46, 28],
     place: { name: "Boston", at: [-71.06, 42.36] },
-    photo: { caption: "[Photo · Boston]", sub: "Where it started", rotate: -4 },
+    photo: { caption: "Fenway Park", sub: "Where it started", rotate: -4, src: "/photos/boston.webp" },
   },
   {
     num: "02",
@@ -55,7 +55,7 @@ export const chapters: Chapter[] = [
     body: "B.S., May 2026, with a minor in Data Science. TA for Program Design & Data Structures.",
     view: [-62, 26],
     place: { name: "Nashville", at: [-86.78, 36.16] },
-    photo: { caption: "[Photo · Vanderbilt]", sub: "Nashville, TN", rotate: 3 },
+    photo: { caption: "Vanderbilt", sub: "Nashville, TN", rotate: 3, src: "/photos/vanderbilt.webp" },
   },
   {
     num: "03",
@@ -63,20 +63,20 @@ export const chapters: Chapter[] = [
     nav: "Australia",
     kicker: "Sydney, Australia · Spring 2025",
     headline: ["I studied abroad in ", "Sydney", ", and caught the travel bug for good."],
-    body: "Breaks turned into Melbourne, Cairns, Perth, Japan, Thailand, Vietnam and Bali. New cultures, new people, and a new sense of who technology is for.",
+    body: "Breaks turned into Melbourne, Cairns, Perth, Japan, Thailand, Vietnam and Bali. New cultures, new people.",
     view: [176, -18],
     place: { name: "Sydney", at: [151.21, -33.87] },
-    photo: { caption: "[Photo · Sydney]", sub: "Semester abroad, 2025", rotate: -3 },
+    photo: { caption: "Sydney Opera House", sub: "Semester abroad, 2025", rotate: -3, src: "/photos/sydney.webp" },
   },
   {
     num: "04",
     color: "world",
     nav: "The world",
-    kicker: "Everywhere · The mission",
-    headline: ["I want to build technology that makes life better for ", "everyone, everywhere", "."],
+    kicker: "Everywhere · 14 countries & territories",
+    headline: ["Travel showed me how differently people live, and ", "who technology is really for", "."],
     body: "Tech that's healthy, human and built for everyone.",
     view: [28, 16],
-    photo: { caption: "[Photo · your travels]", sub: "Around the world", rotate: 4 },
+    // No single photo: the world tour shows one per stop (data/story-routes.ts).
   },
   {
     num: "05",
@@ -87,7 +87,7 @@ export const chapters: Chapter[] = [
     body: "Roosevelt Island, 2026–2027.",
     view: [-50, 30],
     place: { name: "New York", at: [-73.95, 40.76] },
-    photo: { caption: "[Photo · Cornell Tech]", sub: "Roosevelt Island", rotate: -3 },
+    photo: { caption: "Roosevelt Island Tram", sub: "Cornell Tech", rotate: -3, src: "/photos/cornell-tech.webp" },
   },
   {
     num: "06",
