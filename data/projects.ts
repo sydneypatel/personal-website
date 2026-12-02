@@ -104,7 +104,7 @@ export const route: Stop[] = [
   },
   {
     code: "BNA",
-    where: "Nashville, Tennessee · Through May 2026",
+    where: "Nashville, Tennessee · August 2022 – May 2026",
     color: "nashville",
     passes: [
       { title: "Vanderbilt University", sub: "B.S., Computer Science & Applied Math · Minor in Data Science", dates: "May 2026" },

@@ -25,6 +25,7 @@ export type Chapter = {
   kicker: string;
   /** Headline split so one phrase gets the highlighter swipe. Leave it out for no headline. */
   headline?: [before: string, highlight: string, after: string];
+  /** Wrap words in **double asterisks** to make them bold. */
   body: string;
   /** Where the globe faces (lon, lat). */
   view: LonLat;
@@ -95,7 +96,7 @@ export const chapters: Chapter[] = [
     nav: "Open to work",
     kicker: "Next destination",
     headline: ["I'm ", "open to work", "."],
-    body: "Software engineering roles where the work makes something easier for people. I'm open to anywhere, but New York and Boston are at the top of my list.",
+    body: "Software engineering roles where the work makes something easier for people. I'm open to anywhere, but **New York and Boston** are at the top of my list.",
     view: [-68, 30],
   },
 ];

@@ -16,6 +16,11 @@ const GLIDE_MS = 2600; // one chapter of auto-tour travel
 const DWELL_MS = 4200; // time to read each chapter
 const WORLD = 3; // "The world" chapter, which plays the animated trip
 
+/** Chapter body text: **double asterisks** become bold. */
+function withBold(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
+}
+
 export function Story() {
   const { calm } = useA11y();
   const sectionRef = useRef<HTMLElement>(null);
@@ -267,7 +272,7 @@ export function Story() {
                       {ch.headline[2]}
                     </p>
                   )}
-                  <p className={s.body}>{ch.body}</p>
+                  <p className={s.body}>{withBold(ch.body)}</p>
                   {i === LAST && (
                     <div className={s.ctas}>
                       <a href="#flightlog" className="pill pill--berry" tabIndex={o > 0.5 ? 0 : -1}>See the flight log ↓</a>

@@ -238,6 +238,10 @@
   line-height: 1.5;
   color: var(--muted);
 }
+.body strong {
+  font-weight: 600;
+  color: var(--ink);
+}
 .ctas {
   display: flex;
   flex-wrap: wrap;
