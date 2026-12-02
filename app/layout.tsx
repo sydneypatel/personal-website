@@ -13,10 +13,10 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://sydney-patel.vercel.app"),
   title: "Sydney Patel — Software Engineer",
   description:
-      "Software engineer who designs for the person on the other end. Building human-centered tech, and open to work.",
+      "Software engineer and Cornell Tech M.Eng student building full-stack and AI projects that are easy to use.",
   openGraph: {
     title: "Sydney Patel",
-    description: "Software engineer building technology for people.",
+    description: "Software engineer and Cornell Tech M.Eng student building full-stack and AI projects that are easy to use.",
     url: "/",
     type: "website",
   },

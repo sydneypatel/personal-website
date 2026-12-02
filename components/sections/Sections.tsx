@@ -13,7 +13,7 @@ export function Postcards() {
       <div className="container">
         <p className="mono-label" style={{ color: palette.boston.ink, margin: "0 0 12px" }}>Postcards</p>
         <h2 className={s.h2}>Things I&apos;ve built</h2>
-        <p className={s.lede}>Souvenirs from the trip so far. Apps I&apos;ve shipped solo, and projects built with teams.</p>
+        <p className={s.lede}>Apps I&apos;ve shipped on my own and projects I&apos;ve built with teams.</p>
         {currently.show && (
         <div className={s.currently}>
           <span className={`mono-label ${s.currentlyLabel}`}>
@@ -114,7 +114,7 @@ export function FlightLog() {
           <div>
             <p className="mono-label" style={{ color: palette.nyc.ink, margin: "0 0 12px" }}>Flight log</p>
             <h2 className={s.h2}>My résumé, by route</h2>
-            <p className={s.lede} style={{ margin: 0 }}>Every stop, every role, in the order I flew it.</p>
+            <p className={s.lede} style={{ margin: 0 }}>Where I&apos;ve worked and studied, in order.</p>
           </div>
           <a href={site.links.resume} className="pill pill--ink" {...newTab(site.links.resume)}>Download résumé (PDF) ↓</a>
         </div>
@@ -140,7 +140,7 @@ export function FlightLog() {
               {stop.boarding && (
                 <div className={s.boarding}>
                   <span className="mono-label">Now boarding</span>
-                  <span className={s.boardingHead}>Software engineering roles. Health tech especially.</span>
+                  <span className={s.boardingHead}>Software engineering roles. User-facing products especially.</span>
                   <a href="#contact">Get in touch →</a>
                 </div>
               )}
